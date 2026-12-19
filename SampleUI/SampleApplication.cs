@@ -18,27 +18,14 @@ namespace SampleUI
                     relativeSizeAxes = Axes.Both,
                     anchor = Anchor.MiddleCenter,
                     origin = Anchor.MiddleCenter,
-                    
-                    Children =
-                    [
-                        new TexturedNode()
-                        {
-                            backgroundColor = Color4.Red,
-                            size = (20f, 1f),
-                            relativeSizeAxes = Axes.Y,
-                            origin = Anchor.MiddleLeft,
-                            anchor = Anchor.MiddleLeft,
-                        },
-                        new TexturedNode()
-                        {
-                            backgroundColor = Color4.Blue,
-                            size = (20f, 1f),
-                            relativeSizeAxes = Axes.Y,
-                            origin = Anchor.MiddleRight,
-                            anchor = Anchor.MiddleRight,
-                        }
-                    ]
                 },
+                new TexturedNode()
+                {
+                    backgroundColor = Color4.Red,
+                    size = (1f, 1f),
+                    relativeSizeAxes = Axes.Both,
+                    margin = (20f, 20f, 20f, 20f),
+                }
             ];
         }
     }

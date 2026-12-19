@@ -54,6 +54,11 @@ namespace Prism.UI.Graphics
                 if (value.Y != height) height = value.Y;
             }
         }
+        
+        // x, y, z, w -> top, right, bottom, left
+        public Vector4 margin;
+        
+        public Vector4 padding;
 
         public Anchor origin = Anchor.TopLeft;
 

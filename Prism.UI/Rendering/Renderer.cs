@@ -36,26 +36,27 @@ namespace Prism.UI.Rendering
         {
             if (node.Parent != null)
             {
-                float width = node.relativeSizeAxes.HasFlagFast(Axes.X) ? node.width * node.Parent.layoutSize.X : node.width;
-                float height = node.relativeSizeAxes.HasFlagFast(Axes.Y) ? node.height * node.Parent.layoutSize.Y : node.height;
-
+                float paddedSizeX = node.Parent.layoutSize.X - node.Parent.padding.W - node.Parent.padding.Y - node.margin.W - node.margin.Y;
+                float paddedSizeY = node.Parent.layoutSize.Y - node.Parent.padding.X - node.Parent.padding.Z - node.margin.X - node.margin.Z;
+                
+                float paddedAnchorX = node.Parent.layoutPosition.X + node.Parent.padding.W + node.margin.W;
+                float paddedAnchorY = node.Parent.layoutPosition.Y + node.Parent.padding.X + node.margin.X;
+                Vector2 paddedAnchorPosition = (paddedAnchorX, paddedAnchorY);
+                
+                float width = node.relativeSizeAxes.HasFlagFast(Axes.X) ? node.width * paddedSizeX : node.width;
+                float height = node.relativeSizeAxes.HasFlagFast(Axes.Y) ? node.height * paddedSizeY : node.height;
                 Vector2 size = (width, height);
-
+                
                 float originOffsetX = node.origin.HasFlagFast(Anchor.x0) ? 0f : (node.origin.HasFlagFast(Anchor.x1) ? -size.X / 2f : -size.X);
                 float originOffsetY = node.origin.HasFlagFast(Anchor.y0) ? 0f : (node.origin.HasFlagFast(Anchor.y1) ? -size.Y / 2f : -size.Y);
                 Vector2 originOffset = (originOffsetX, originOffsetY);
-
-                float anchorOffsetX = node.anchor.HasFlagFast(Anchor.x0) ? 0f : (node.anchor.HasFlagFast(Anchor.x1) ? node.Parent.layoutSize.X / 2f : node.Parent.layoutSize.X);
-                float anchorOffsetY = node.anchor.HasFlagFast(Anchor.y0) ? 0f : (node.anchor.HasFlagFast(Anchor.y1) ? node.Parent.layoutSize.Y / 2f : node.Parent.layoutSize.Y);
+                
+                float anchorOffsetX = node.anchor.HasFlagFast(Anchor.x0) ? 0f : (node.anchor.HasFlagFast(Anchor.x1) ? paddedSizeX / 2f : paddedSizeX);
+                float anchorOffsetY = node.anchor.HasFlagFast(Anchor.y0) ? 0f : (node.anchor.HasFlagFast(Anchor.y1) ? paddedSizeY / 2f : paddedSizeY);
                 Vector2 anchorOffset = (anchorOffsetX, anchorOffsetY);
 
-                Vector2 targetDrawPosition = node.Parent.layoutPosition + anchorOffset + node.position + originOffset;
-
-                if (size != node.layoutSize || targetDrawPosition != node.layoutPosition)
-                {
-                    node.layoutSize = size;
-                    node.layoutPosition = node.Parent.layoutPosition + anchorOffset + node.position + originOffset;
-                }
+                node.layoutSize = size;
+                node.layoutPosition = paddedAnchorPosition + anchorOffset + node.position + originOffset;
             }
             
             if (node is TexturedNode t)

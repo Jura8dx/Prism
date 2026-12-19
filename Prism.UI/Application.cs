@@ -1,8 +1,8 @@
 ﻿using System;
+using OpenTK.Mathematics;
 using Prism.UI.Graphics;
 using Prism.UI.Mathematics;
 using Prism.UI.Rendering;
-using OpenTK.Mathematics;
 
 namespace Prism.UI
 {
