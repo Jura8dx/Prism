@@ -59,8 +59,8 @@ namespace Prism.UI.Graphics
 
         public static Shader Load(string dir, string name)
         {
-            string vertexPath = Path.Combine(dir, $"{name}.vert");
-            string fragmentPath = Path.Combine(dir, $"{name}.frag");
+            string vertexPath = Path.Combine(dir, $"{name}.vsh");
+            string fragmentPath = Path.Combine(dir, $"{name}.fsh");
 
             string vertexCode = File.ReadAllText(vertexPath);
             string fragmentCode = File.ReadAllText(fragmentPath);
