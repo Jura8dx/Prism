@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/Samples/">
+    <Project Path="SampleUI/SampleUI.csproj" Id="91787bc7-9287-4814-8c60-6d93eb4116c3" />
+  </Folder>
+  <Project Path="Prism.UI/Prism.UI.csproj" />
+</Solution>
