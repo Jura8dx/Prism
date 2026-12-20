@@ -21,7 +21,7 @@ namespace Prism.UI.Rendering
             application.layoutPosition = Vector2.Zero;
             application.layoutSize = viewportSize;
             
-            UpdateNodeRecursive(application);
+            Layout.LayoutNode(application);
             
             ResourceStore.textures["white-pixel"].Use(TextureUnit.Texture0);
             Shader shader = ResourceStore.shaders["ui-default"];
@@ -31,46 +31,12 @@ namespace Prism.UI.Rendering
             
             RenderNodeRecursive(application);
         }
-
-        private static void UpdateNodeRecursive(Node node)
-        {
-            if (node.Parent != null)
-            {
-                float paddedSizeX = node.Parent.layoutSize.X - node.Parent.padding.W - node.Parent.padding.Y - node.margin.W - node.margin.Y;
-                float paddedSizeY = node.Parent.layoutSize.Y - node.Parent.padding.X - node.Parent.padding.Z - node.margin.X - node.margin.Z;
-                
-                float paddedAnchorX = node.Parent.layoutPosition.X + node.Parent.padding.W + node.margin.W;
-                float paddedAnchorY = node.Parent.layoutPosition.Y + node.Parent.padding.X + node.margin.X;
-                Vector2 paddedAnchorPosition = (paddedAnchorX, paddedAnchorY);
-                
-                float width = node.relativeSizeAxes.HasFlagFast(Axes.X) ? node.width * paddedSizeX : node.width;
-                float height = node.relativeSizeAxes.HasFlagFast(Axes.Y) ? node.height * paddedSizeY : node.height;
-                Vector2 size = (width, height);
-                
-                float originOffsetX = node.origin.HasFlagFast(Anchor.x0) ? 0f : (node.origin.HasFlagFast(Anchor.x1) ? -size.X / 2f : -size.X);
-                float originOffsetY = node.origin.HasFlagFast(Anchor.y0) ? 0f : (node.origin.HasFlagFast(Anchor.y1) ? -size.Y / 2f : -size.Y);
-                Vector2 originOffset = (originOffsetX, originOffsetY);
-                
-                float anchorOffsetX = node.anchor.HasFlagFast(Anchor.x0) ? 0f : (node.anchor.HasFlagFast(Anchor.x1) ? paddedSizeX / 2f : paddedSizeX);
-                float anchorOffsetY = node.anchor.HasFlagFast(Anchor.y0) ? 0f : (node.anchor.HasFlagFast(Anchor.y1) ? paddedSizeY / 2f : paddedSizeY);
-                Vector2 anchorOffset = (anchorOffsetX, anchorOffsetY);
-
-                node.layoutSize = size;
-                node.layoutPosition = paddedAnchorPosition + anchorOffset + node.position + originOffset;
-            }
-            
-            if (node is TexturedNode t)
-                t.UpdateGeometry();
-            
-            foreach (Node child in node)
-                UpdateNodeRecursive(child);
-        }
         
         private static void RenderNodeRecursive(Node node)
         {
-            if(node is TexturedNode t)
+            if(node.needsGeometry)
             {
-                GL.BindVertexArray(t.VertexArrayObject);
+                GL.BindVertexArray(node.vertexArrayObject);
                 GL.DrawElements(PrimitiveType.Triangles, 6, DrawElementsType.UnsignedInt, 0);
             }
             

@@ -9,22 +9,45 @@ namespace SampleUI
     {
         public SampleApplication() : base(@"very important program")
         {
-            Children =
+            needsGeometry = true;
+            backgroundColor = new(0.18f, 0.19f, 0.25f, 1f);
+            
+            children =
             [
-                new TexturedNode()
+                new LayoutContainer(LayoutDirection.Horizontal)
                 {
-                    backgroundColor = Color4.White,
+                    reverseDirection = true,
+                    
+                    needsGeometry = true,
+                    backgroundColor = new(0.22f, 0.24f, 0.32f, 1f),
                     size = (1f, 1f),
                     relativeSizeAxes = Axes.Both,
-                    anchor = Anchor.MiddleCenter,
-                    origin = Anchor.MiddleCenter,
-                },
-                new TexturedNode()
-                {
-                    backgroundColor = Color4.Red,
-                    size = (1f, 1f),
-                    relativeSizeAxes = Axes.Both,
-                    margin = (20f, 20f, 20f, 20f),
+                    margin = (25f, 25f, 25f, 25f),
+                    
+                    children =
+                    [
+                        new Node()
+                        {
+                            needsGeometry = true,
+                            backgroundColor = new(0.36f, 0.4f, 0.53f, 1f),
+                            width = 100f,
+                            margin = (10f, 10f, 10f, 10f),
+                        },
+                        new Node()
+                        {
+                            needsGeometry = true,
+                            backgroundColor = new(0.36f, 0.4f, 0.53f, 1f),
+                            width = 200f,
+                            margin = (10f, 10f, 10f, 10f),
+                        },
+                        new Node()
+                        {
+                            needsGeometry = true,
+                            backgroundColor = new(0.36f, 0.4f, 0.53f, 1f),
+                            width = 150f,
+                            margin = (10f, 10f, 10f, 10f),
+                        },
+                    ]
                 }
             ];
         }

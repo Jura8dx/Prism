@@ -9,22 +9,50 @@ using Prism.UI.Mathematics;
 
 namespace Prism.UI.Graphics
 {
-    public class Node : IEnumerable<Node>
+    public class Node : IEnumerable<Node>, IDisposable
     {
         #region Parent-child relation
 
-        private readonly List<Node> children = [];
+        private readonly List<Node> m_Children = [];
 
-        public int ChildCount => children.Count;
+        public int childCount => m_Children.Count;
+        
+        public Node? parent { get; internal set; }
+        
+        public Node root => parent == null ? this : parent.root;
+        
+        public List<Node> children { get => m_Children; set => value.ForEach(Add); }
 
-        public Node? Parent { get; internal set; }
+        public Node this[int i] => m_Children[i];
 
-        public Node Root => Parent == null ? this : Parent.Root;
+        public IEnumerator<Node> GetEnumerator()
+        {
+            foreach (Node node in m_Children)
+                yield return node;
+        }
 
-        public List<Node> Children { get => children; set => value.ForEach(Add); }
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
         #endregion
+
+        #region OpenGL context & graphics
+
+        internal int vertexBufferObject { get; private set; }
         
+        internal int vertexArrayObject { get; private set; }
+        
+        internal int elementBufferObject { get; private set; }
+
+        private bool disposed = false;
+
+        private bool hasGeometry = false;
+
+        private Vertex[] quad = new Vertex[4];
+
+        private static uint[] indices = [0, 1, 2, 2, 3, 0];
+
+        #endregion
+
         #region Layout Settings
 
         public float x;
@@ -66,30 +94,18 @@ namespace Prism.UI.Graphics
 
         public Axes relativeSizeAxes;
         
+        public bool needsGeometry = false;
+
+        public Texture2D? texture;
+
         public Color4 backgroundColor;
 
         public Vector2 layoutPosition { get; internal set; }
 
         public Vector2 layoutSize { get; internal set; }
-
-        public bool DependsOnParentSize => relativeSizeAxes != Axes.None || anchor != Anchor.TopLeft;
-
+        
         #endregion
-
-        #region Enumeration
-
-        public Node this[int i] => children[i];
-
-        public IEnumerator<Node> GetEnumerator()
-        {
-            foreach (Node node in children)
-                yield return node;
-        }
-
-        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
-
-        #endregion
-
+        
         public void Add(Node child)
         {
             ArgumentNullException.ThrowIfNull(child);
@@ -97,23 +113,82 @@ namespace Prism.UI.Graphics
             if (ReferenceEquals(this, child))
                 throw new InvalidOperationException("A node may not be its own child.");
 
-            for (Node? node = this; node != null; node = node.Parent)
+            for (Node? node = this; node != null; node = node.parent)
             {
                 if (ReferenceEquals(child, node))
                     throw new InvalidOperationException("A node may not be added to one of its own descendants.");
             }
 
-            child.Parent?.Remove(child);
-            child.Parent = this;
-            children.Add(child);
+            child.parent?.Remove(child);
+            child.parent = this;
+            m_Children.Add(child);
         }
 
         public void Remove(Node child)
         {
-            if (children.Remove(child))
+            if (m_Children.Remove(child))
             {
-                child.Parent = null;
+                child.parent = null;
             }
+        }
+
+        internal void UpdateGeometry()
+        {
+            quad[0] = new Vertex(layoutPosition, backgroundColor, Vector2.UnitY);
+            quad[1] = new Vertex(layoutPosition.X, layoutPosition.Y + layoutSize.Y, backgroundColor, 0f, 0f);
+            quad[2] = new Vertex(layoutPosition.X + layoutSize.X, layoutPosition.Y + layoutSize.Y, backgroundColor, 1f, 0f);
+            quad[3] = new Vertex(layoutPosition.X + layoutSize.X, layoutPosition.Y, backgroundColor, 1f, 1f);
+
+            int stride = Unsafe.SizeOf<Vertex>();
+
+            if (hasGeometry)
+            {
+                GL.BindBuffer(BufferTarget.ArrayBuffer, vertexBufferObject);
+                GL.BufferSubData(BufferTarget.ArrayBuffer, IntPtr.Zero, quad.Length * stride, quad);
+                return;
+            }
+
+            vertexArrayObject = GL.GenVertexArray();
+            GL.BindVertexArray(vertexArrayObject);
+
+            vertexBufferObject = GL.GenBuffer();
+            GL.BindBuffer(BufferTarget.ArrayBuffer, vertexBufferObject);
+            GL.BufferData(BufferTarget.ArrayBuffer, quad.Length * stride, quad, BufferUsageHint.StaticDraw);
+
+            elementBufferObject = GL.GenBuffer();
+            GL.BindBuffer(BufferTarget.ElementArrayBuffer, elementBufferObject);
+            GL.BufferData(BufferTarget.ElementArrayBuffer, indices.Length * sizeof(uint), indices, BufferUsageHint.StaticDraw);
+
+            // position
+            GL.VertexAttribPointer(0, 2, VertexAttribPointerType.Float, false, stride, 0);
+            GL.EnableVertexAttribArray(0);
+
+            // color
+            GL.VertexAttribPointer(1, 4, VertexAttribPointerType.Float, false, stride, 2 * sizeof(float));
+            GL.EnableVertexAttribArray(1);
+
+            // uv0
+            GL.VertexAttribPointer(2, 2, VertexAttribPointerType.Float, false, stride, 6 * sizeof(float));
+            GL.EnableVertexAttribArray(2);
+
+            hasGeometry = true;
+        }
+
+        public void Dispose()
+        {
+            if (disposed) return;
+
+            GL.BindVertexArray(0);
+            GL.DeleteVertexArray(vertexArrayObject);
+
+            GL.BindBuffer(BufferTarget.ArrayBuffer, 0);
+            GL.DeleteBuffer(vertexBufferObject);
+
+            vertexArrayObject = 0;
+            vertexBufferObject = 0;
+            disposed = true;
+
+            GC.SuppressFinalize(this);
         }
     }
 
@@ -155,7 +230,7 @@ namespace Prism.UI.Graphics
         BottomLeft = x0 | y2,
         BottomCenter = x1 | y2,
         BottomRight = x2 | y2,
-
+        
         x0 = 1 << 0,
         x1 = 1 << 1,
         x2 = 1 << 2,
