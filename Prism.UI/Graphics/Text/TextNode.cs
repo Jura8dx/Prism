@@ -9,7 +9,7 @@ namespace Prism.UI.Graphics.Text
 {
     public class TextNode : Node
     {
-        public BitmapFont Font { get; }
+        public IFont Font { get; }
         
         public float FontSize { get; }
         
@@ -19,7 +19,7 @@ namespace Prism.UI.Graphics.Text
         
         public float characterSpacing = 0f;
         
-        public TextNode(string text, BitmapFont font, float fontSize)
+        public TextNode(string text, IFont font, float fontSize)
         {
             Text = text;
             FontSize = fontSize;

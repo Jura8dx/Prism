@@ -12,7 +12,7 @@ namespace Prism.UI.Resources
         
         public static readonly Dictionary<string, ITexture> textures = [];
         
-        public static readonly Dictionary<string, BitmapFont> fonts = [];
+        public static readonly Dictionary<string, IFont> fonts = [];
         
         public static void GenerateDefaultResources()
         {

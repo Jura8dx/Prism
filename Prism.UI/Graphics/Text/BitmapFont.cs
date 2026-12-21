@@ -1,21 +1,24 @@
 using System;
 using System.IO;
+using Prism.UI.Resources;
 
 namespace Prism.UI.Graphics.Text
 {
-    public class BitmapFont : IDisposable
+    public class BitmapFont : IFont
     {
         public FontAtlas Texture { get; }
-        
+
         public BitmapGlyph[] Glyphs { get; }
-        
+
         public float OriginalFontSize { get; }
-        
+
         bool disposedValue = false;
         
         public BitmapFont(string dir, string name, float originalFontSize)
         {
             Texture = FontAtlas.Load(dir, $"{name}.png");
+            ResourceStore.textures.Add(name, Texture);
+            
             Glyphs = new BitmapGlyph[128];
             OriginalFontSize = originalFontSize;
             

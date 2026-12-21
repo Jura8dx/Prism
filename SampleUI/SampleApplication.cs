@@ -15,7 +15,7 @@ namespace SampleUI
             // needsGeometry = true;
             backgroundColor = new(0.18f, 0.19f, 0.25f, 1f);
             
-            Add(new TextNode(@"THE ZERO GLYPH IS NOT IN THE ATLAS!!", ResourceStore.fonts["torus-reg"], 30f)
+            Add(new TextNode(@"the zero glyph is not stored in the atlas!", ResourceStore.fonts["torus-reg"], 30f)
             {
                 characterSpacing = 5f,
                 y = -15f,
