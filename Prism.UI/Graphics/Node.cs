@@ -12,22 +12,22 @@ namespace Prism.UI.Graphics
     public class Node : IEnumerable<Node>, IDisposable
     {
         #region Parent-child relation
-
-        private readonly List<Node> m_Children = [];
-
-        public int childCount => m_Children.Count;
         
-        public Node? parent { get; internal set; }
-        
-        public Node root => parent == null ? this : parent.root;
-        
-        public List<Node> children { get => m_Children; set => value.ForEach(Add); }
+        private readonly List<Node> children = [];
 
-        public Node this[int i] => m_Children[i];
+        public int ChildCount => children.Count;
+        
+        public Node? Parent { get; internal set; }
+        
+        public Node Root => Parent == null ? this : Parent.Root;
+        
+        public List<Node> Children { get => children; set => value.ForEach(Add); }
+
+        public Node this[int i] => children[i];
 
         public IEnumerator<Node> GetEnumerator()
         {
-            foreach (Node node in m_Children)
+            foreach (Node node in children)
                 yield return node;
         }
 
@@ -37,19 +37,19 @@ namespace Prism.UI.Graphics
 
         #region OpenGL context & graphics
 
-        internal int vertexBufferObject { get; private set; }
+        internal int VertexBufferObject { get; set; }
         
-        internal int vertexArrayObject { get; private set; }
+        internal int VertexArrayObject { get; set; }
         
-        internal int elementBufferObject { get; private set; }
+        internal int ElementBufferObject { get; set; }
 
-        private bool disposed = false;
+        protected bool disposed = false;
 
-        private bool hasGeometry = false;
+        protected bool hasGeometry = false;
 
-        private Vertex[] quad = new Vertex[4];
-
-        private static uint[] indices = [0, 1, 2, 2, 3, 0];
+        public Vertex[]? Vertices { get; internal set; }
+        
+        public uint[]? Indices { get; internal set; }
 
         #endregion
 
@@ -63,7 +63,7 @@ namespace Prism.UI.Graphics
 
         public float height;
 
-        public Vector2 position
+        public Vector2 Position
         {
             get { return (x, y); }
             set
@@ -73,7 +73,7 @@ namespace Prism.UI.Graphics
             }
         }
 
-        public Vector2 size
+        public Vector2 Size
         {
             get { return (width, height); }
             set
@@ -97,12 +97,14 @@ namespace Prism.UI.Graphics
         public bool needsGeometry = false;
 
         public Texture2D? texture;
+        
+        public Shader? shader;
 
         public Color4 backgroundColor;
 
-        public Vector2 layoutPosition { get; internal set; }
-
-        public Vector2 layoutSize { get; internal set; }
+        public Vector2 LayoutPosition { get; internal set; }
+        
+        public Vector2 LayoutSize { get; internal set; }
         
         #endregion
         
@@ -113,51 +115,57 @@ namespace Prism.UI.Graphics
             if (ReferenceEquals(this, child))
                 throw new InvalidOperationException("A node may not be its own child.");
 
-            for (Node? node = this; node != null; node = node.parent)
+            for (Node? node = this; node != null; node = node.Parent)
             {
                 if (ReferenceEquals(child, node))
                     throw new InvalidOperationException("A node may not be added to one of its own descendants.");
             }
 
-            child.parent?.Remove(child);
-            child.parent = this;
-            m_Children.Add(child);
+            child.Parent?.Remove(child);
+            child.Parent = this;
+            children.Add(child);
         }
 
         public void Remove(Node child)
         {
-            if (m_Children.Remove(child))
+            if (children.Remove(child))
             {
-                child.parent = null;
+                child.Parent = null;
             }
         }
 
-        internal void UpdateGeometry()
+        internal virtual void UpdateGeometry()
         {
-            quad[0] = new Vertex(layoutPosition, backgroundColor, Vector2.UnitY);
-            quad[1] = new Vertex(layoutPosition.X, layoutPosition.Y + layoutSize.Y, backgroundColor, 0f, 0f);
-            quad[2] = new Vertex(layoutPosition.X + layoutSize.X, layoutPosition.Y + layoutSize.Y, backgroundColor, 1f, 0f);
-            quad[3] = new Vertex(layoutPosition.X + layoutSize.X, layoutPosition.Y, backgroundColor, 1f, 1f);
+            if(Vertices == null)
+            {
+                Indices = [0, 1, 2, 2, 3, 0];
+                Vertices = new Vertex[4];
+            }
+            
+            Vertices[0] = new Vertex(LayoutPosition, backgroundColor, Vector2.UnitY);
+            Vertices[1] = new Vertex(LayoutPosition.X, LayoutPosition.Y + LayoutSize.Y, backgroundColor, 0f, 0f);
+            Vertices[2] = new Vertex(LayoutPosition.X + LayoutSize.X, LayoutPosition.Y + LayoutSize.Y, backgroundColor, 1f, 0f);
+            Vertices[3] = new Vertex(LayoutPosition.X + LayoutSize.X, LayoutPosition.Y, backgroundColor, 1f, 1f);
 
             int stride = Unsafe.SizeOf<Vertex>();
 
             if (hasGeometry)
             {
-                GL.BindBuffer(BufferTarget.ArrayBuffer, vertexBufferObject);
-                GL.BufferSubData(BufferTarget.ArrayBuffer, IntPtr.Zero, quad.Length * stride, quad);
+                GL.BindBuffer(BufferTarget.ArrayBuffer, VertexBufferObject);
+                GL.BufferSubData(BufferTarget.ArrayBuffer, IntPtr.Zero, Vertices.Length * stride, Vertices);
                 return;
             }
 
-            vertexArrayObject = GL.GenVertexArray();
-            GL.BindVertexArray(vertexArrayObject);
+            VertexArrayObject = GL.GenVertexArray();
+            GL.BindVertexArray(VertexArrayObject);
 
-            vertexBufferObject = GL.GenBuffer();
-            GL.BindBuffer(BufferTarget.ArrayBuffer, vertexBufferObject);
-            GL.BufferData(BufferTarget.ArrayBuffer, quad.Length * stride, quad, BufferUsageHint.StaticDraw);
+            VertexBufferObject = GL.GenBuffer();
+            GL.BindBuffer(BufferTarget.ArrayBuffer, VertexBufferObject);
+            GL.BufferData(BufferTarget.ArrayBuffer, Vertices.Length * stride, Vertices, BufferUsageHint.StaticDraw);
 
-            elementBufferObject = GL.GenBuffer();
-            GL.BindBuffer(BufferTarget.ElementArrayBuffer, elementBufferObject);
-            GL.BufferData(BufferTarget.ElementArrayBuffer, indices.Length * sizeof(uint), indices, BufferUsageHint.StaticDraw);
+            ElementBufferObject = GL.GenBuffer();
+            GL.BindBuffer(BufferTarget.ElementArrayBuffer, ElementBufferObject);
+            GL.BufferData(BufferTarget.ElementArrayBuffer, Indices.Length * sizeof(uint), Indices, BufferUsageHint.StaticDraw);
 
             // position
             GL.VertexAttribPointer(0, 2, VertexAttribPointerType.Float, false, stride, 0);
@@ -179,13 +187,13 @@ namespace Prism.UI.Graphics
             if (disposed) return;
 
             GL.BindVertexArray(0);
-            GL.DeleteVertexArray(vertexArrayObject);
+            GL.DeleteVertexArray(VertexArrayObject);
 
             GL.BindBuffer(BufferTarget.ArrayBuffer, 0);
-            GL.DeleteBuffer(vertexBufferObject);
+            GL.DeleteBuffer(VertexBufferObject);
 
-            vertexArrayObject = 0;
-            vertexBufferObject = 0;
+            VertexArrayObject = 0;
+            VertexBufferObject = 0;
             disposed = true;
 
             GC.SuppressFinalize(this);

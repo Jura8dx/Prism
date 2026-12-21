@@ -35,6 +35,9 @@ namespace Prism.UI
 
             GL.Viewport(0, 0, Window.ClientSize.X, Window.ClientSize.Y);
             GL.ClearColor(0f, 0f, 0f, 1f);
+            
+            GL.Enable(EnableCap.Blend);
+            GL.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
             GL.Disable(EnableCap.DepthTest);
             
             ResourceStore.GenerateDefaultResources();

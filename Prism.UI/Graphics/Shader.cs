@@ -16,7 +16,7 @@ namespace Prism.UI.Graphics
         internal readonly Dictionary<string, int> uniforms = [];
 
         public int this[string id] => uniforms.TryGetValue(id, out int v) ? v : -1;
-
+        
         bool disposedValue = false;
 
         internal Shader(string vertex, string fragment)
@@ -84,7 +84,7 @@ namespace Prism.UI.Graphics
 
         private void Dispose(bool disposing)
         {
-            if (!disposedValue)
+            if (!disposedValue && disposing)
             {
                 GL.DeleteProgram(ProgramHandle);
                 disposedValue = true;
@@ -101,7 +101,7 @@ namespace Prism.UI.Graphics
         {
             if (!disposedValue)
             {
-                Console.WriteLine("(Shader) Memory leak detected! Did you forget to call Dispose()?");
+                Console.WriteLine($"({nameof(Shader)}) Memory leak detected! Did you forget to call Dispose()?");
             }
         }
     }

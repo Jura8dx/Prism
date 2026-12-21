@@ -1,4 +1,4 @@
-namespace Prism.UI.Graphics.Nodes
+namespace Prism.UI.Graphics.Layout
 {
     public interface ILayoutNode
     {

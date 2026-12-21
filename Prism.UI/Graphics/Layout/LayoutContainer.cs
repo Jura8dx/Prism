@@ -1,6 +1,6 @@
 using System;
 
-namespace Prism.UI.Graphics.Nodes
+namespace Prism.UI.Graphics.Layout
 {
     public class LayoutContainer(LayoutDirection direction) : Node, ILayoutNode
     {
@@ -15,7 +15,7 @@ namespace Prism.UI.Graphics.Nodes
             Anchor targetAnchor = reverseDirection ? Anchor.BottomRight : Anchor.TopLeft;
             
             float cursor = 0f;
-            for (int i = 0; i < childCount; i++)
+            for (int i = 0; i < ChildCount; i++)
             {
                 this[i].anchor = targetAnchor;
                 this[i].origin = targetAnchor;
@@ -26,7 +26,7 @@ namespace Prism.UI.Graphics.Nodes
                 else 
                     this[i].width = 1f;
                 
-                this[i].position = (direction == LayoutDirection.Horizontal ? cursor : 0f, direction == LayoutDirection.Vertical ? cursor : 0f);
+                this[i].Position = (direction == LayoutDirection.Horizontal ? cursor : 0f, direction == LayoutDirection.Vertical ? cursor : 0f);
                 cursor += (direction == LayoutDirection.Horizontal ? this[i].width : this[i].height) * (reverseDirection ? -1f : 1f);
             }
         }
