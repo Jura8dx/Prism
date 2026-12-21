@@ -10,7 +10,7 @@ namespace Prism.UI.Resources
     {
         public static readonly Dictionary<string, Shader> shaders = [];
         
-        public static readonly Dictionary<string, Texture2D> textures = [];
+        public static readonly Dictionary<string, ITexture> textures = [];
         
         public static readonly Dictionary<string, BitmapFont> fonts = [];
         

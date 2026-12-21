@@ -5,7 +5,7 @@ using StbImageSharp;
 
 namespace Prism.UI.Graphics
 {
-    public class Texture2D : IDisposable
+    public class Texture2D : ITexture<Texture2D>
     {
         internal int Handle { get; }
         
@@ -32,19 +32,20 @@ namespace Prism.UI.Graphics
                 Width = img.Width;
                 Height = img.Height;
             }
-
+            
             GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMinFilter, (int)TextureMinFilter.Linear);
             GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMagFilter, (int)TextureMagFilter.Linear);
 
             GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureWrapS, (int)TextureWrapMode.ClampToEdge);
             GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureWrapT, (int)TextureWrapMode.ClampToEdge);
         }
+        
+        public static Texture2D Load(string directory, string filename) => 
+        new Texture2D(Path.Combine(directory, filename));
 
-        public static Texture2D Load(string directory, string filename) => new Texture2D(Path.Combine(directory, filename));
-
-        public void Use(TextureUnit unit)
+        public void Use()
         {
-            GL.ActiveTexture(unit);
+            GL.ActiveTexture(TextureUnit.Texture0);
             GL.BindTexture(TextureTarget.Texture2D, Handle);
         }
 

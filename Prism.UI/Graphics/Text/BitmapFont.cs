@@ -5,7 +5,7 @@ namespace Prism.UI.Graphics.Text
 {
     public class BitmapFont : IDisposable
     {
-        public Texture2D Texture { get; }
+        public FontAtlas Texture { get; }
         
         public BitmapGlyph[] Glyphs { get; }
         
@@ -15,7 +15,7 @@ namespace Prism.UI.Graphics.Text
         
         public BitmapFont(string dir, string name, float originalFontSize)
         {
-            Texture = Texture2D.Load(dir, $"{name}.png");
+            Texture = FontAtlas.Load(dir, $"{name}.png");
             Glyphs = new BitmapGlyph[128];
             OriginalFontSize = originalFontSize;
             

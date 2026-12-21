@@ -15,7 +15,7 @@ namespace Prism.UI.Rendering
     {
         private static Matrix4 currentViewportProjection;
         
-        private static Texture2D? activeTexture;
+        private static ITexture? activeTexture;
         
         private static Shader? activeShader;
         
@@ -41,7 +41,7 @@ namespace Prism.UI.Rendering
                 if(!ReferenceEquals(node.texture, activeTexture))
                 {
                     activeTexture = node.texture;
-                    activeTexture.Use(TextureUnit.Texture0);
+                    activeTexture.Use();
                 }
                 
                 if(!ReferenceEquals(node.shader, activeShader))

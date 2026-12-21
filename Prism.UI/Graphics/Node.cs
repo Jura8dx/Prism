@@ -47,9 +47,9 @@ namespace Prism.UI.Graphics
 
         protected bool hasGeometry = false;
 
-        public Vertex[]? Vertices { get; internal set; }
+        public Vertex[] Vertices { get; internal set; } = null!;
         
-        public uint[]? Indices { get; internal set; }
+        public uint[] Indices { get; internal set; } = null!;
 
         #endregion
 
@@ -96,7 +96,7 @@ namespace Prism.UI.Graphics
         
         public bool needsGeometry = false;
 
-        public Texture2D? texture;
+        public ITexture? texture;
         
         public Shader? shader;
 
@@ -136,11 +136,8 @@ namespace Prism.UI.Graphics
 
         internal virtual void UpdateGeometry()
         {
-            if(Vertices == null)
-            {
-                Indices = [0, 1, 2, 2, 3, 0];
-                Vertices = new Vertex[4];
-            }
+            Indices ??= [0, 1, 2, 2, 3, 0];
+            Vertices ??= new Vertex[4];
             
             Vertices[0] = new Vertex(LayoutPosition, backgroundColor, Vector2.UnitY);
             Vertices[1] = new Vertex(LayoutPosition.X, LayoutPosition.Y + LayoutSize.Y, backgroundColor, 0f, 0f);
