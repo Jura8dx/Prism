@@ -74,7 +74,7 @@ namespace Prism.UI.Graphics.Text
             
             width = xadv;
             int stride = Unsafe.SizeOf<Vertex>();
-
+            
             if (hasGeometry)
             {
                 GL.BindBuffer(BufferTarget.ArrayBuffer, VertexBufferObject);
