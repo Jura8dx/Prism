@@ -15,18 +15,11 @@ namespace SampleUI
             // needsGeometry = true;
             backgroundColor = new(0.18f, 0.19f, 0.25f, 1f);
             
-            Add(new TextNode("public override void OnApplicationLoad()", ResourceStore.fonts["cascadia-reg"], 40f)
+            Add(new TextNode(@"THE ZERO GLYPH IS NOT IN THE ATLAS!!", ResourceStore.fonts["torus-reg"], 30f)
             {
+                characterSpacing = 5f,
+                y = -15f,
                 backgroundColor = Color4.White,
-                y = -50f,
-                origin = Anchor.MiddleCenter,
-                anchor = Anchor.MiddleCenter,
-            });
-
-            Add(new TextNode("this is my favorite font!!", ResourceStore.fonts["torus-reg"], 40f)
-            {
-                backgroundColor = Color4.Green,
-                y = 50f,
                 origin = Anchor.MiddleCenter,
                 anchor = Anchor.MiddleCenter,
             });
@@ -36,7 +29,7 @@ namespace SampleUI
         {
             string fontDir = Path.Combine(AppContext.BaseDirectory, @"Datafiles/Fonts");
             ResourceStore.fonts.Add("torus-reg", new BitmapFont(fontDir, "torus-reg_bm", 72f));
-            ResourceStore.fonts.Add("cascadia-reg", new BitmapFont(fontDir, "cascadia-reg_bm", 72f));
+            // ResourceStore.fonts.Add("cascadia-reg", new BitmapFont(fontDir, "cascadia-reg_bm", 72f));
         }
     }
 }

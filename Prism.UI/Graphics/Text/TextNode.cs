@@ -17,6 +17,8 @@ namespace Prism.UI.Graphics.Text
         
         public string Text { get; }
         
+        public float characterSpacing = 0f;
+        
         public TextNode(string text, BitmapFont font, float fontSize)
         {
             Text = text;
@@ -51,6 +53,8 @@ namespace Prism.UI.Graphics.Text
             {
                 BitmapGlyph glyph = Font.Glyphs[Text[i]];
                 
+                if(glyph == null) continue;
+                
                 float xoffset = glyph.xoffset * ScaleFactor;
                 float yoffset = glyph.yoffset * ScaleFactor;
                 
@@ -65,7 +69,7 @@ namespace Prism.UI.Graphics.Text
                 Vertices[v + 2] = new Vertex(xmax, ymin, backgroundColor, glyph.xmax, glyph.ymin);
                 Vertices[v + 3] = new Vertex(xmax, ymax, backgroundColor, glyph.xmax, glyph.ymax);
                 
-                xadv += glyph.xadvance * ScaleFactor;
+                xadv += glyph.xadvance * ScaleFactor + characterSpacing;
             }
             
             width = xadv;
