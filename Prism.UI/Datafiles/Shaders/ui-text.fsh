@@ -9,7 +9,8 @@ out vec4 FragColor;
 
 void main()
 {
-    float alpha = texture(texture0, texCoord0).r;
-	FragColor = vec4(vertexColor.rgb, alpha);
-    // FragColor = vec4(alpha, alpha, alpha, 1.0);
+    float s = texture(texture0, texCoord0).r;
+    
+	FragColor = vec4(vertexColor.rgb, s);
+    // FragColor = vec4(s, s, s, 1.0);
 }

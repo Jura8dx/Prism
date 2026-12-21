@@ -68,6 +68,7 @@ namespace Prism.UI.Graphics.Text
                 xadv += glyph.xadvance * ScaleFactor;
             }
             
+            width = xadv;
             int stride = Unsafe.SizeOf<Vertex>();
 
             if (hasGeometry)
