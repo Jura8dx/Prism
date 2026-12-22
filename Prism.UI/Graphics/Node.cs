@@ -87,7 +87,7 @@ namespace Prism.UI.Graphics
         public Vector4 margin;
         
         public Vector4 padding;
-
+        
         public Anchor origin = Anchor.TopLeft;
 
         public Anchor anchor = Anchor.TopLeft;

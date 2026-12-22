@@ -14,11 +14,18 @@ namespace SampleUI
         {
             // needsGeometry = true;
             backgroundColor = new(0.18f, 0.19f, 0.25f, 1f);
-            
-            Add(new TextNode(@"the zero glyph is not stored in the atlas!", ResourceStore.fonts["torus-reg"], 30f)
+
+            Add(new TextNode(@"what if fred", ResourceStore.fonts["torus"], 30f)
             {
-                characterSpacing = 5f,
-                y = -15f,
+                y = -50f,
+                backgroundColor = Color4.White,
+                origin = Anchor.MiddleCenter,
+                anchor = Anchor.MiddleCenter,
+            });
+
+            Add(new TextNode(@"or or or or or", ResourceStore.fonts["torus"], 30f)
+            {
+                y = 50f,
                 backgroundColor = Color4.White,
                 origin = Anchor.MiddleCenter,
                 anchor = Anchor.MiddleCenter,
@@ -28,8 +35,8 @@ namespace SampleUI
         public override void CreateResources()
         {
             string fontDir = Path.Combine(AppContext.BaseDirectory, @"Datafiles/Fonts");
-            ResourceStore.fonts.Add("torus-reg", new BitmapFont(fontDir, "torus-reg_bm", 72f));
-            // ResourceStore.fonts.Add("cascadia-reg", new BitmapFont(fontDir, "cascadia-reg_bm", 72f));
+            ResourceStore.fonts.Add("torus", new BitmapFont(fontDir, "torus-reg_bm"));
+            ResourceStore.fonts.Add("cascadia", new BitmapFont(fontDir, "cascadiacode-reg_bm"));
         }
     }
 }

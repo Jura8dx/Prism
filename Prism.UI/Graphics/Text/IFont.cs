@@ -7,7 +7,7 @@ namespace Prism.UI.Graphics.Text
         public FontAtlas Texture { get; }
 
         public BitmapGlyph[] Glyphs { get; }
-
-        public float OriginalFontSize { get; }
+        
+        public ushort OriginalFontSize { get; }
     }
 }

@@ -40,8 +40,7 @@ namespace Prism.UI.Graphics.Text
             GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureWrapT, (int)TextureWrapMode.ClampToEdge);
         }
         
-        public static FontAtlas Load(string directory, string filename) =>
-        new FontAtlas(Path.Combine(directory, filename));
+        public static FontAtlas Load(string directory, string filename) => new(Path.Combine(directory, filename));
 
         public void Use()
         {

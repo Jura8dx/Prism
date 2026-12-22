@@ -27,7 +27,6 @@ namespace Prism.UI.Rendering
             application.LayoutSize = viewportSize;
             
             LayoutNode(application);
-            
             RenderNodeRecursive(application);
         }
         
