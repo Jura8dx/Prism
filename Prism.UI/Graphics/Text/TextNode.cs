@@ -2,7 +2,9 @@ using System;
 using System.Runtime.CompilerServices;
 using OpenTK.Graphics.OpenGL4;
 using OpenTK.Mathematics;
+using Prism.UI.Extensions;
 using Prism.UI.Graphics.Layout;
+using Prism.UI.Mathematics;
 using Prism.UI.Resources;
 
 namespace Prism.UI.Graphics.Text
@@ -18,6 +20,8 @@ namespace Prism.UI.Graphics.Text
         public string Text { get; }
         
         public float characterSpacing = 0f;
+        
+        public Anchor textAlignment = Anchor.TopLeft;
         
         public TextNode(string text, IFont font, float fontSize)
         {
@@ -48,6 +52,26 @@ namespace Prism.UI.Graphics.Text
         {
             Vertices ??= new Vertex[4 * Text.Length];
             
+            // Defaults to top-left alignment
+            Rect bounds = new(LayoutPosition.X, LayoutPosition.Y, 0f, FontSize);
+            foreach(char c in Text)
+            {
+                BitmapGlyph glyph = Font.Glyphs[c];
+                if(glyph != null) bounds.width += glyph.xadvance * ScaleFactor + characterSpacing;
+            }
+            
+            // Center X
+            if (textAlignment.HasFlagFast(Anchor.x1)) bounds.x = LayoutPosition.X + LayoutSize.X * 0.5f - bounds.width * 0.5f;
+            
+            // Right X
+            if (textAlignment.HasFlagFast(Anchor.x2)) bounds.x = LayoutPosition.X + LayoutSize.X - bounds.width;
+            
+            // Center Y
+            if (textAlignment.HasFlagFast(Anchor.y1)) bounds.y = LayoutPosition.Y + LayoutSize.Y * 0.5f - bounds.height * 0.5f;
+            
+            // Bottom Y
+            if (textAlignment.HasFlagFast(Anchor.y2)) bounds.y = LayoutPosition.Y + LayoutSize.Y - bounds.height;
+            
             float xadv = 0f;
             for(int i = 0, v = 0; i < Text.Length; i++, v += 4)
             {
@@ -58,11 +82,11 @@ namespace Prism.UI.Graphics.Text
                 float xoffset = glyph.xoffset * ScaleFactor;
                 float yoffset = glyph.yoffset * ScaleFactor;
                 
-                float xmin = LayoutPosition.X + xadv + xoffset;
-                float xmax = LayoutPosition.X + xadv + glyph.width * ScaleFactor + xoffset;
+                float xmin = bounds.x + xadv + xoffset;
+                float xmax = bounds.x + xadv + glyph.width * ScaleFactor + xoffset;
                 
-                float ymin = LayoutPosition.Y + glyph.height * ScaleFactor + yoffset;
-                float ymax = LayoutPosition.Y + yoffset;
+                float ymin = bounds.y + glyph.height * ScaleFactor + yoffset;
+                float ymax = bounds.y + yoffset;
                 
                 Vertices[v + 0] = new Vertex(xmin, ymax, backgroundColor, glyph.xmin, glyph.ymax);
                 Vertices[v + 1] = new Vertex(xmin, ymin, backgroundColor, glyph.xmin, glyph.ymin);
@@ -72,7 +96,6 @@ namespace Prism.UI.Graphics.Text
                 xadv += glyph.xadvance * ScaleFactor + characterSpacing;
             }
             
-            width = xadv;
             int stride = Unsafe.SizeOf<Vertex>();
             
             if (hasGeometry)
