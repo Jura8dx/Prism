@@ -99,8 +99,8 @@ namespace Prism.UI.Graphics
         public ITexture? texture;
         
         public Shader? shader;
-
-        public Color4 backgroundColor;
+        
+        public Color4 backgroundColor = Color4.White;
 
         public Vector2 LayoutPosition { get; internal set; }
         

@@ -9,8 +9,10 @@ out vec4 FragColor;
 
 void main()
 {
-    float s = texture(texture0, texCoord0).r;
+    float d = texture(texture0, texCoord0).r;
+    float width = fwidth(d);
+    float alpha = smoothstep(0.5 - width, 0.5 + width, d);
     
-	FragColor = vec4(vertexColor.rgb, s);
-    // FragColor = vec4(s, s, s, 1.0);
+    if(alpha <= 0.001) discard;
+    FragColor = vec4(vertexColor.rgb, vertexColor.a * alpha);
 }
